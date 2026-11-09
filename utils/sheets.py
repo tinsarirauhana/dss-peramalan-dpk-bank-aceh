@@ -11,6 +11,27 @@ import streamlit as st
 from streamlit_gsheets import GSheetsConnection
 
 
+# Dataset penelitian yang telah diverifikasi dan menjadi baseline eksperimen.
+# Periode sampai dengan Mei 2026 tidak boleh diubah atau dihapus melalui DSS.
+BATAS_HISTORI_PENELITIAN = pd.Timestamp("2026-05-01")
+
+
+def periode_termasuk_baseline(periode) -> bool:
+    """Mengembalikan True jika periode termasuk data penelitian sampai Mei 2026."""
+    periode_bulan = pd.Timestamp(periode).to_period("M").to_timestamp()
+    return periode_bulan <= BATAS_HISTORI_PENELITIAN
+
+
+def _pastikan_periode_bukan_baseline(periode):
+    """Mencegah perubahan data baseline, termasuk jika fungsi dipanggil langsung."""
+    periode_bulan = pd.Timestamp(periode).to_period("M").to_timestamp()
+    if periode_termasuk_baseline(periode_bulan):
+        raise ValueError(
+            "Periode sampai Mei 2026 merupakan baseline data penelitian yang dikunci. "
+            "Koreksi dan penghapusan melalui DSS hanya tersedia untuk data setelah Mei 2026."
+        )
+
+
 def get_connection():
     """Mengakses koneksi Google Sheets yang ditetapkan pada Streamlit Secrets."""
     return st.connection("gsheets", type=GSheetsConnection)
@@ -131,6 +152,9 @@ def ubah_data_historis(periode: pd.Timestamp, giro: float, tabungan: float, depo
     """
     _pastikan_nominal_valid(giro, tabungan, deposito)
     periode = pd.Timestamp(periode).to_period("M").to_timestamp()
+    # Penguncian dilakukan di backend agar baseline tetap terlindungi
+    # meskipun fungsi dipanggil tanpa melalui antarmuka Streamlit.
+    _pastikan_periode_bukan_baseline(periode)
     conn = get_connection()
     df = _baca_data_historis(ttl=0)
     cocok = df["Periode"] == periode
@@ -160,6 +184,8 @@ def hapus_data_terakhir():
     df_lama = _baca_data_historis(ttl=0)
 
     periode_terakhir = df_lama["Periode"].max()
+    # Baseline penelitian tidak boleh dihapus, sekalipun hanya satu periode terakhir.
+    _pastikan_periode_bukan_baseline(periode_terakhir)
     # Mengeluarkan periode paling akhir tanpa menghapus bulan di tengah histori.
     df_baru = df_lama[df_lama["Periode"] != periode_terakhir].copy()
 

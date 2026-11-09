@@ -30,7 +30,7 @@ Hasil tersebut berlaku pada periode pengujian dan perbandingan tiga model dalam 
 
 **Halaman Hasil Penelitian** menyajikan model terpilih, grafik aktual dan prediksi, tabel evaluasi ketiga model, diagnostik kesalahan data latih dan data uji, serta prediksi tetap Juni–November 2026. Hasil pada halaman ini tidak berubah ketika data operasional diperbarui.
 
-**Halaman Operasional** menyediakan pembaruan data bulanan melalui formulir, pemeriksaan dan konfirmasi masukan, penyimpanan histori pada Google Sheets, serta penghapusan terbatas pada periode terakhir. Pengguna dapat mengisi nilai total DPK atau komponen mentah yang kemudian dijumlahkan.
+**Halaman Operasional** menyediakan pembaruan data bulanan melalui formulir, pemeriksaan dan konfirmasi masukan, serta penyimpanan histori pada Google Sheets. Data penelitian Oktober 2016–Mei 2026 dikunci sebagai baseline dan tidak dapat diedit maupun dihapus melalui DSS. Koreksi nominal hanya tersedia untuk data operasional setelah Mei 2026, sedangkan penghapusan dibatasi pada periode operasional paling terakhir. Pengguna dapat mengisi nilai total DPK atau komponen mentah yang kemudian dijumlahkan.
 
 Model operasional dilatih ulang (*refit*) menggunakan seluruh histori yang tersedia, dengan jenis model dan hyperparameter tetap mengikuti hasil penelitian. Aplikasi menghasilkan prediksi enam bulan setelah periode data terakhir. Tuning dan pemilihan model tidak diulang pada tahap operasional.
 
