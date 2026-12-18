@@ -2,6 +2,7 @@
 Grafik, metrik evaluasi, dan prediksi enam bulan dibaca dari hasil penelitian.
 Nilai pada halaman ini tetap saat data operasional diperbarui."""
 
+import math
 import streamlit as st
 import plotly.graph_objects as go
 from utils.styling import inject_global_css, page_header, section_heading, metric_card, format_rupiah, format_bulan, PALET
@@ -47,18 +48,43 @@ for col, target in zip(cols, ["Giro", "Tabungan", "Deposito"]):
     # Mengambil metrik untuk model terpilih pada komponen yang sedang ditampilkan.
     baris = evaluasi_df[(evaluasi_df["Target"] == target) & (evaluasi_df["Model"] == model)]
     mape = baris["MAPE"].values[0] if len(baris) else None
+
+    # Kriteria operasional internal penelitian, bukan standar universal.
+    try:
+        mape = float(mape)
+    except (TypeError, ValueError):
+        mape = None
+
+    if mape is None or not math.isfinite(mape) or mape < 0:
+        status = "Rekomendasi belum dapat ditentukan"
+        tone = "neutral"
+        sub = "MAPE data uji: tidak tersedia"
+    elif mape < 10:
+        status = "Direkomendasikan sebagai informasi pendukung keputusan"
+        tone = "recommended"
+        sub = f"MAPE data uji: {mape:.2f}%"
+    else:
+        status = "Belum direkomendasikan sebagai satu-satunya dasar keputusan"
+        tone = "caution"
+        sub = f"MAPE data uji: {mape:.2f}%"
+
     with col:
         metric_card(
             label=f"{target}",
             value=model,
-            sub=f"MAPE data uji: {mape:.2f}%" if mape is not None else "",
+            sub=sub,
             accent=True,
+            status=status,
+            tone=tone,
         )
 
 st.markdown(
     '<div class="alert-info" style="margin-top:0.8rem;">'
     "Model dipilih berdasarkan MAPE data uji terendah sebagai acuan utama, "
-    "dengan MAE dan RMSE ditampilkan sebagai informasi pendukung."
+    "dengan MAE dan RMSE ditampilkan sebagai informasi pendukung. "
+    "Kriteria operasional internal penelitian untuk merekomendasikan prediksi "
+    "adalah MAPE &lt; 10%. Prediksi dengan MAPE ≥ 10% perlu dipertimbangkan "
+    "bersama data aktual dan indikator likuiditas lainnya."
     "</div>",
     unsafe_allow_html=True,
 )

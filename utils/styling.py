@@ -152,6 +152,34 @@ def inject_global_css():
             margin-top: 0.3rem;
         }}
 
+        /* ---------- Status rekomendasi pada kartu hasil penelitian ---------- */
+        .metric-card.recommended {{
+            background: #F0F8F2;
+            border-color: #B7D5BF;
+        }}
+        .metric-card.caution {{
+            background: #FFFAED;
+            border-color: #E7D5A4;
+        }}
+        .metric-card .recommendation-status {{
+            margin-top: 0.75rem;
+            padding-top: 0.6rem;
+            border-top: 1px solid {PALET['garis']};
+            font-size: 0.78rem;
+            font-weight: 500;
+            line-height: 1.4;
+            min-height: 4.2em;
+            color: {PALET['teks_muted']};
+        }}
+        .metric-card.recommended .recommendation-status {{
+            color: #25643D;
+            border-top-color: #C6DDCB;
+        }}
+        .metric-card.caution .recommendation-status {{
+            color: #805B16;
+            border-top-color: #E7D5A4;
+        }}
+
         /* ---------- Badge ---------- */
         .badge {{
             display: inline-block;
@@ -263,16 +291,28 @@ def inject_global_css():
     )
 
 
-def metric_card(label: str, value: str, sub: str = "", accent: bool = False):
-    """Menampilkan satu kartu berisi nama indikator, nilai, dan keterangan."""
-    # Menentukan penekanan warna pada nilai kartu ringkasan.
+def metric_card(
+    label: str,
+    value: str,
+    sub: str = "",
+    accent: bool = False,
+    status: str = "",
+    tone: str = "",
+):
+    """Menampilkan kartu metrik dengan status rekomendasi opsional."""
+    # Parameter baru opsional agar pemanggilan kartu lainnya tetap kompatibel.
     accent_class = "accent" if accent else ""
+    tone_class = f" {tone}" if tone in ("recommended", "caution") else ""
+    status_html = (
+        f'<div class="recommendation-status">{status}</div>' if status else ""
+    )
     st.markdown(
         f"""
-        <div class="metric-card">
+        <div class="metric-card{tone_class}">
             <div class="label">{label}</div>
             <div class="value {accent_class}">{value}</div>
             <div class="sub">{sub}</div>
+            {status_html}
         </div>
         """,
         unsafe_allow_html=True,
